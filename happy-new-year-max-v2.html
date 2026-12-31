@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy New Year, Max</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;overflow:hidden;background:linear-gradient(#030a24,#12305c);display:flex;align-items:center;justify-content:center;font-family:'Great Vibes',cursive;perspective:1400px}
+canvas{position:fixed;inset:0}
+#card{position:relative;width:min(86vw,360px);height:min(76vh,500px);border:0;background:none;cursor:pointer;font:inherit;transform-style:preserve-3d;animation:float 4s ease-in-out infinite}
+.face{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center}
+.inside{background:#fff8ea;color:#12305c;font-size:1.5rem;line-height:1.45}
+.cover{background:radial-gradient(circle at 50% 35%,#1d4a85,#081736);color:#ffd873;border:3px double #ffd873;transform-origin:left;transition:transform 1.4s ease;backface-visibility:hidden}
+.cover b{font-size:5rem;font-weight:400;text-shadow:0 0 20px #ffb300;animation:glow 1.6s ease-in-out infinite alternate}
+.cover span{font-size:2rem}
+h1{font-weight:400;font-size:2.6rem;color:#1d4ed8}
+.inside > *{opacity:0;transform:translateY(20px);transition:.8s}
+.open .inside > *{opacity:1;transform:none}
+.open .inside > :nth-child(1){transition-delay:.8s}
+.open .inside > :nth-child(2){transition-delay:1.4s}
+.open .inside > :nth-child(3){transition-delay:2s}
+.open .inside > :nth-child(4){transition-delay:2.6s}
+.open .inside > :nth-child(5){transition-delay:3.2s}
+.open .cover{transform:rotateY(-165deg)}
+@keyframes float{50%{translate:0 -10px}}
+@keyframes glow{to{text-shadow:0 0 40px #ff8f00;scale:1.06}}
+body{background:linear-gradient(-45deg,#030a24,#1d4ed8,#dc2626,#0b6fa4,#030a24);background-size:400% 400%;animation:sky 12s linear infinite}
+@keyframes sky{50%{background-position:100% 100%}}
+.cover{background:linear-gradient(135deg,#1d4ed8,#0891b2,#f97316,#dc2626);background-size:300% 300%;animation:sky 6s linear infinite;color:#fff}
+.cover b{background:linear-gradient(90deg,#fff35c,#ff9e00,#ff5da2,#7df9ff,#fff35c);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shine 2s linear infinite,pulse 1s ease-in-out infinite alternate}
+@keyframes shine{to{background-position:200%}}
+@keyframes pulse{to{scale:1.12;rotate:3deg}}
+h1{animation:hue 3s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+.balloon{position:fixed;bottom:-140px;width:46px;height:58px;border-radius:50%;pointer-events:none;animation:up 9s linear forwards}
+.balloon::after{content:"";position:absolute;left:50%;top:58px;width:1px;height:60px;background:#fff9}
+@keyframes up{50%{translate:30px -60vh}to{translate:-20px -125vh}}
+.treats{font-size:2.4rem}
+.treats i{font-style:normal;display:inline-block;margin:0 6px;animation:cheers 1s ease-in-out infinite alternate}
+.treats i:nth-child(even){animation-direction:alternate-reverse}
+@keyframes cheers{from{rotate:-15deg}to{rotate:15deg}}
+.treat{position:fixed;bottom:-60px;font-size:2.4rem;pointer-events:none;animation:up 9s linear forwards}
+#wish{display:inline-block;font-size:1.5rem;padding:4px 18px;border-radius:99px;background:#1d4ed8;color:#fff}
+#wish:focus-visible{outline:3px solid #12305c}
+.lantern{position:fixed;left:50%;bottom:0;z-index:6;translate:-50%;font-size:1.8rem;white-space:nowrap;color:#fff;text-shadow:0 0 12px #ff8f00,0 0 4px #000;pointer-events:none;animation:rise 5s ease-out forwards}
+@keyframes rise{to{bottom:105vh}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<button id="card" aria-label="Open the card">
+  <div class="face inside">
+    <h1>Dear Max,</h1>
+    <p>Happy New Year! May 2027 bring you big smiles, good health, brave new dreams and many happy moments.</p>
+    <p>I’m so glad to have a friend like you. 🌟</p>
+    <p class="treats"><i>🍫</i><i>🚀</i><i>🏆</i><i>🍫</i></p>
+    <p><span id="wish" role="button" tabindex="0">✨ Make a wish</span></p>
+  </div>
+  <div class="face cover">
+    <span>Happy New Year</span>
+    <b>2027</b>
+    <span>Max, tap to open 🚀</span>
+  </div>
+</button>
+<script>
+const cv = document.getElementById('sky'), c = cv.getContext('2d'), sparks = [];
+function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener('resize', size); size();
+function boom(){
+  const x = Math.random()*cv.width, y = Math.random()*cv.height*.6, h = Math.random()*360;
+  for(let i=0;i<90;i++){
+    const a = i/90*Math.PI*2;
+    const k = i%2 ? 3.4 : 1.8;
+    sparks.push({x,y,h,vx:Math.cos(a)*k,vy:Math.sin(a)*k,life:1});
+  }
+}
+let timer = setInterval(boom,800);
+(function frame(){
+  c.clearRect(0,0,cv.width,cv.height);
+  for(let i=sparks.length-1;i>=0;i--){
+    const p = sparks[i];
+    p.x += p.vx; p.y += p.vy; p.vy += .012; p.life -= .012;
+    if(p.life<=0){ sparks.splice(i,1); continue; }
+    c.fillStyle = `hsla(${p.h},100%,70%,${p.life})`;
+    c.beginPath(); c.arc(p.x,p.y,2.2,0,7); c.fill();
+  }
+  requestAnimationFrame(frame);
+})();
+document.getElementById('card').onclick = function(){
+  this.classList.toggle('open');
+  clearInterval(timer);
+  timer = setInterval(boom, this.classList.contains('open') ? 350 : 800);
+  boom(); boom(); boom();
+};
+setInterval(() => {
+  const b = document.createElement('span');
+  b.className = 'balloon';
+  b.style.left = Math.random()*92+'vw';
+  b.style.background = `radial-gradient(circle at 30% 30%,#fff,hsl(${Math.random()*360} 95% 58%) 45%)`;
+  document.body.append(b); setTimeout(() => b.remove(),9000);
+},700);
+// wish lantern
+const wish = document.getElementById('wish');
+const wishes = ['friends forever 🤝','more trips together ✈️','may you win big 🏆','endless gossip and laughs 😂'];
+let n = 0;
+function makeWish(e){
+  e.stopPropagation();
+  if(!document.getElementById('card').classList.contains('open')) return document.getElementById('card').click();
+  e.preventDefault();
+  const l = document.createElement('span');
+  l.className = 'lantern'; l.textContent = '🏮 ' + wishes[n++ % wishes.length];
+  document.body.append(l); setTimeout(() => l.remove(),5000);
+  boom(); boom();
+}
+wish.onclick = makeWish;
+wish.onkeydown = e => { if(e.key==='Enter'||e.key===' ') makeWish(e); };
+// confetti
+const bits = Array.from({length:120},() => ({x:Math.random(),y:Math.random(),v:.001+Math.random()*.003,h:Math.random()*360,a:Math.random()*7}));
+const rain = document.createElement('canvas'), r = rain.getContext('2d');
+rain.style.pointerEvents = 'none'; rain.style.zIndex = 5; document.body.append(rain);
+(function fall(){
+  rain.width = innerWidth; rain.height = innerHeight;
+  if(document.getElementById('card').classList.contains('open')) bits.forEach(p => {
+    p.y = (p.y+p.v)%1; p.a += .08;
+    r.save(); r.translate(p.x*rain.width + Math.sin(p.a)*12, p.y*rain.height); r.rotate(p.a);
+    r.fillStyle = `hsl(${p.h} 95% 62%)`; r.fillRect(-4,-2,8,4); r.restore();
+  });
+  requestAnimationFrame(fall);
+})();
+setInterval(() => {
+  const t = document.createElement('span');
+  t.className = 'treat'; t.textContent = ['🍫','🚀','🏆','⚡','⭐'][Math.random()*5|0];
+  t.style.left = Math.random()*90+'vw';
+  document.body.append(t); setTimeout(() => t.remove(),9000);
+},900);
+</script>
+</body>
+</html>
